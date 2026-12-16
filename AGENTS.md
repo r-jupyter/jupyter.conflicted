@@ -19,7 +19,8 @@ shows them.
 - `R/policy.R`: turns off library()'s masking report while a frontend
   shows conflicts.
 - `R/notify.R`: new conflicts, as notifications, with jupyter.notifications.
-- `R/ambiguity.R`: the choice in the cell's output, from the `error` option.
+- `R/ambiguity.R`: the choice in the cell's output, from a handler of
+  uncaught errors (`hera::on_uncaught_error()`).
 - `PROTOCOL.md`: the protocol between R and frontends.
 
 ## Build and check
@@ -54,8 +55,8 @@ checks it.
   [hera](https://github.com/r-jupyter/hera)'s exported functions. Tests use
   `hera::local_mock_kernel()`, and mock conflicted's state; tests with
   conflicted itself run in another process (callr).
-- Options are R's and the user's: set `conflicts.policy` and `error` only
-  when the user hasn't, and restore them when the package unloads.
+- Options are R's and the user's: set `conflicts.policy` only when the user
+  hasn't, and restore it when the package unloads. Never set `error`.
 - It must load and work outside a kernel.
 - `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.

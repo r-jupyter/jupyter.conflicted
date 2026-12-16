@@ -65,11 +65,12 @@ and sends choices back, through conflicted's exported functions:
   `options(conflicts.policy = list(warn = FALSE))`, while a frontend shows
   conflicts: `library(warn.conflicts = TRUE)` still reports them. The option
   is set only if you haven't set it, and restored when the package unloads.
-- **The choice in place of the error** comes from R's `error` option, which
-  R calls before the stack unwinds, set only if you haven't set it. A frame
-  of the stack whose function is one of the active bindings conflicted
-  attaches in `.conflicts` names the ambiguous function: nothing parses the
-  error's message.
+- **The choice in place of the error** comes from a handler of uncaught
+  errors, registered with `hera::on_uncaught_error()`: the kernel calls it
+  before the stack unwinds, and before it reports the error. A frame of the
+  stack whose function is one of the active bindings conflicted attaches in
+  `.conflicts` names the ambiguous function: nothing parses the error's
+  message. Kernels without that capability show the error alone.
 - **Frontends that connect later**, and say they speak the protocol through
   [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
   get the state again.
@@ -84,11 +85,9 @@ Neither xeus-r nor hera knows about conflicted.
 - **The error is recognised by its stack**, as conflicted's error has no
   class or fields of its own. A class with the function and its packages
   would make that direct.
-- **The `error` option is a stopgap.** Global calling handlers can't be
-  registered in xeus-r, which has handlers on the stack while it runs cells
-  and task callbacks. A kernel API to add handlers to its own global
-  calling handler would give the condition itself, and leave the option to
-  the user.
+- **The choice in place of the error needs a recent xeus-r**, with the
+  `uncaught_error` capability
+  ([jupyter-xeus/xeus-r#359](https://github.com/jupyter-xeus/xeus-r/pull/359)).
 
 These are for upstream issues, listed in
 [r-jupyter/roadmap#19](https://github.com/r-jupyter/roadmap/issues/19).

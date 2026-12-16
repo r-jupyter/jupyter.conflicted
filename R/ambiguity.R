@@ -2,14 +2,10 @@
 # choice in the cell's output, above the error: which package, and how to
 # record the choice.
 #
-# Uncaught errors are observed through R's `error` option, which R calls
-# before the stack unwinds. Global calling handlers would be the modern way,
-# but the kernel has handlers on the stack while it runs cells and task
-# callbacks, so they can't be registered. The option is set only if the
-# user hasn't set it, and restored when the package stops.
-#
-# This is a stopgap: an API of the kernel to add handlers to its own global
-# calling handler would give the condition itself (r-jupyter/roadmap#19).
+# Uncaught errors are observed with hera::on_uncaught_error(): the kernel
+# calls the handler for each error that terminates a cell, with the stack of
+# the error, before it reports the error. In kernels without that
+# capability, the choice doesn't show, and the error is as it was.
 #
 # conflicted's error has no class or fields of its own, and its message is
 # not for parsing. The error is recognised by where it comes from instead:
@@ -22,28 +18,23 @@
 ambiguity_mime <- "application/vnd.r-jupyter.conflicted.ambiguity+json"
 
 ambiguity_start <- function() {
-  if (!is.null(the$error_set) || !is.null(getOption("error"))) {
-    return(invisible(FALSE))
-  }
-  options(error = ambiguity_handler)
-  # R keeps a function as a call to it: remember what it kept.
-  the$error_set <- getOption("error")
-  invisible(TRUE)
-}
-
-ambiguity_stop <- function() {
-  if (!is.null(the$error_set)) {
-    if (identical(getOption("error"), the$error_set)) {
-      options(error = NULL)
-    }
-    the$error_set <- NULL
+  if (is.null(the$stop_uncaught)) {
+    the$stop_uncaught <- hera::on_uncaught_error(ambiguity_handler)
   }
   invisible()
 }
 
-# The `error` option: called by R for each uncaught error, with the stack of
-# the error. It never fails: it would hide the user's error.
-ambiguity_handler <- function() {
+ambiguity_stop <- function() {
+  if (!is.null(the$stop_uncaught)) {
+    the$stop_uncaught()
+    the$stop_uncaught <- NULL
+  }
+  invisible()
+}
+
+# Called by the kernel for each uncaught error, with the stack of the error.
+# It never fails: the kernel would log it.
+ambiguity_handler <- function(condition) {
   tryCatch(
     {
       frames <- lapply(seq_len(sys.nframe() - 1L), sys.function)

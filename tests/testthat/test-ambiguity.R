@@ -38,24 +38,51 @@ test_that("the choice shows only in a frontend that shows conflicts", {
   expect_identical(output$data[[ambiguity_mime]]$name, "filter")
 })
 
-test_that("the error option is set unless the user set it, and restored", {
+test_that("an uncaught ambiguity shows the choice, from the stack", {
+  # As conflicted's: an active binding that signals the error.
+  env <- new.env()
+  makeActiveBinding("filter", function(value) stop("ambiguous"), env)
+  local_mocked_bindings(conflicts_env = function() env)
+  local_conflicts(list(filter = c("dplyr", "stats")))
+  local_mocked_bindings(help_title = function(package, name) "")
+  kernel <- local_explorer()
+  kernel$frontend_announce(list("r-jupyter.conflicted" = list(protocols = 1)))
+
+  try(
+    withCallingHandlers(
+      get("filter", envir = env),
+      error = kernel$uncaught_error
+    ),
+    silent = TRUE
+  )
+  outputs <- kernel$outputs()
+  expect_length(outputs, 1L)
+  expect_identical(outputs[[1]]$data[[ambiguity_mime]]$name, "filter")
+
+  # Other errors show nothing.
+  try(
+    withCallingHandlers(stop("other"), error = kernel$uncaught_error),
+    silent = TRUE
+  )
+  expect_length(kernel$outputs(), 1L)
+})
+
+test_that("the handler stops with the explorer, and leaves the error option", {
   withr::local_options(error = NULL)
   local_conflicts()
   kernel <- local_explorer()
-  expect_true(is.call(getOption("error")))
-  expect_identical(eval(getOption("error")[[1]]), ambiguity_handler)
-  explorer_stop()
-  expect_null(getOption("error"))
+  shown <- 0L
+  local_mocked_bindings(ambiguity_show = function(name) shown <<- shown + 1L)
 
-  # withr::local_options() doesn't keep a call as the option's value.
-  mine <- quote(traceback())
-  old <- options(error = mine)
-  withr::defer(options(old))
-  local_explorer()
-  expect_identical(getOption("error"), mine)
+  kernel$uncaught_error(simpleError("x"))
+  explorer_stop()
+  kernel$uncaught_error(simpleError("x"))
+
+  expect_identical(shown, 1L)
+  expect_null(getOption("error"))
 })
 
 test_that("the handler never fails", {
   local_mocked_bindings(ambiguity_show = function(name) stop("oops"))
-  expect_no_error(ambiguity_handler())
+  expect_no_error(ambiguity_handler(simpleError("x")))
 })
