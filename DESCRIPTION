@@ -33,7 +33,7 @@ Suggests:
     testthat (>= 3.0.0),
     withr
 Remotes:
-    r-jupyter/hera#31,
+    r-jupyter/hera,
     r-jupyter/jupyter.notifications
 Config/testthat/edition: 3
 Config/jupyter/feature: Conflicts
