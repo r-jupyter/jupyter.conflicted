@@ -1,0 +1,79 @@
+# The state the frontend shows: whether conflicted is in use, and the
+# conflicts it would report. Everything comes from conflicted's exported
+# functions, or from the search path: conflicted decides what a conflict is.
+
+# Whether conflicted is in use. Until library(conflicted), its conflicts
+# don't error, and jupyter.conflicted shows none. conflicted attaches the
+# environment `.conflicts` when it is attached; there is no exported
+# function to ask it.
+conflicted_active <- function() {
+  ".conflicts" %in% search()
+}
+
+# The unresolved conflicts, as conflict_scout() reports them: a named list of
+# the packages that export each function.
+conflicted_scout <- function() {
+  unclass(conflicted::conflict_scout())
+}
+
+# The state, as sent to the frontend (PROTOCOL.md): `active`, and
+# `conflicts`, a list of conflicts sorted by name, each with its `name`, its
+# `packages`, and for each package the line that declares the preference in
+# a notebook, in `declarations`. Inactive, there are no conflicts.
+conflicts_state <- function() {
+  active <- conflicted_active()
+  conflicts <- if (active) conflicted_scout() else list()
+  conflicts <- conflicts[order(as.character(names(conflicts)))]
+  list(
+    active = active,
+    conflicts = unname(Map(
+      function(name, packages) {
+        packages <- as.character(packages)
+        list(
+          name = name,
+          packages = I(packages),
+          declarations = I(vapply(
+            packages,
+            declaration,
+            character(1),
+            name = name,
+            USE.NAMES = FALSE
+          ))
+        )
+      },
+      names(conflicts),
+      conflicts
+    ))
+  )
+}
+
+# The code that declares a preference, as written in a notebook:
+# `conflicted::conflicts_prefer(dplyr::filter)`, with backticks where the
+# name needs them, as for `%>%`.
+declaration <- function(package, name) {
+  call <- call(
+    "::",
+    as.symbol("conflicted"),
+    as.symbol("conflicts_prefer")
+  )
+  fun <- call("::", as.symbol(package), as.symbol(name))
+  paste(deparse(as.call(list(call, fun)), backtick = TRUE), collapse = "")
+}
+
+# What changes when the conflicts may change: the search path, and which
+# functions of `.conflicts` conflicted still disambiguates. It binds each
+# conflicting function there, as an active binding while the conflict is
+# unresolved and as the chosen function once a preference resolves it.
+#
+# Comparing it is much cheaper than conflict_scout(), which reads every
+# attached package: it runs after each top-level expression.
+conflicts_fingerprint <- function() {
+  search <- search()
+  if (!".conflicts" %in% search) {
+    return(list(search = search))
+  }
+  env <- as.environment(".conflicts")
+  names <- sort(ls(env, all.names = TRUE))
+  active <- vapply(names, bindingIsActive, logical(1), env = env)
+  list(search = search, unresolved = names[active], resolved = names[!active])
+}

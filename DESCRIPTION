@@ -1,0 +1,40 @@
+Package: jupyter.conflicted
+Title: Explore and Resolve 'conflicted' Conflicts in 'Jupyter'
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science",
+        role = c("aut", "cre")),
+    person("tada.science", role = "cph")
+  )
+Description: Show the conflicts that the 'conflicted' package would report
+    in 'Jupyter' frontends, such as 'JupyterLab', from R code running in the
+    'xeus-r' kernel, and resolve them from the frontend. Conflicts and their
+    resolution are those of 'conflicted', through its exported functions.
+    State is sent over a versioned comm protocol that any frontend can
+    implement.
+License: MIT + file LICENSE
+URL: https://github.com/r-jupyter/jupyter.conflicted
+BugReports: https://github.com/r-jupyter/jupyter.conflicted/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.5.0)
+Imports:
+    cli,
+    conflicted (>= 1.2.0),
+    hera (>= 1.0.0),
+    rlang
+Suggests:
+    callr,
+    dplyr,
+    jsonlite,
+    testthat (>= 3.0.0),
+    withr
+Remotes:
+    r-jupyter/hera
+Config/testthat/edition: 3
+Config/jupyter/feature: Conflicts
+Config/jupyter/capability: r-jupyter.conflicted
+Config/jupyter/protocols: 1
+Config/jupyter/extension: jupyterlab-r-conflicted
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0
