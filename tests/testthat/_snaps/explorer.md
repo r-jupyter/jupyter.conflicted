@@ -3,9 +3,10 @@
     Code
       str(sent[[1]]$data)
     Output
-      List of 3
+      List of 4
        $ version  : int 1
        $ active   : logi TRUE
+       $ attach   : chr "library(conflicted)"
        $ conflicts:List of 1
         ..$ :List of 3
         .. ..$ name        : chr "filter"

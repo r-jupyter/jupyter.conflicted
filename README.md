@@ -32,9 +32,19 @@ with its packages. For each, choose:
   keeps the choice, and runs again from the top.
 - **Session**: prefers it in the kernel only, until it restarts.
 
-Until `library(conflicted)`, conflicts don't error, and the explorer says
-that conflicted isn't attached. jupyter.conflicted never attaches it for
-you.
+Until `library(conflicted)`, conflicts don't error: R uses the first
+package, which masks the others. The explorer then shows what masks what,
+in place of the text `library()` prints, and offers to attach conflicted.
+jupyter.conflicted never attaches it for you.
+
+When a cell fails because a function is ambiguous, the choice shows in the
+cell's output, in place of the error, with the title of each package's help
+page: **Use dplyr** declares it in the notebook, above the cell, and **Session
+only** prefers it in the kernel. Then a button runs the cell again.
+
+New conflicts and masks are also announced with a notification, through
+[jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
+when it is installed.
 
 ## How it works
 
@@ -51,6 +61,15 @@ and sends choices back, through conflicted's exported functions:
 - **A choice from the frontend** runs `conflicts_prefer()`, only for a
   conflict that `conflict_scout()` reports and one of its packages: the
   frontend can't make R run anything else.
+- **library()'s masking report** is turned off with R's own option,
+  `options(conflicts.policy = list(warn = FALSE))`, while a frontend shows
+  conflicts: `library(warn.conflicts = TRUE)` still reports them. The option
+  is set only if you haven't set it, and restored when the package unloads.
+- **The choice in place of the error** comes from R's `error` option, which
+  R calls before the stack unwinds, set only if you haven't set it. A frame
+  of the stack whose function is one of the active bindings conflicted
+  attaches in `.conflicts` names the ambiguous function: nothing parses the
+  error's message.
 - **Frontends that connect later**, and say they speak the protocol through
   [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
   get the state again.
@@ -62,11 +81,16 @@ Neither xeus-r nor hera knows about conflicted.
 - **Whether conflicted is in use** is read from the search path: conflicted
   attaches an environment named `.conflicts`, and has no exported function
   to ask. The fingerprint reads that environment's bindings too.
-- **Errors aren't actionable yet.** conflicted's ambiguity error has no class
-  or fields of its own, so resolving a conflict from the error needs
-  conflicted to expose them first.
+- **The error is recognised by its stack**, as conflicted's error has no
+  class or fields of its own. A class with the function and its packages
+  would make that direct.
+- **The `error` option is a stopgap.** Global calling handlers can't be
+  registered in xeus-r, which has handlers on the stack while it runs cells
+  and task callbacks. A kernel API to add handlers to its own global
+  calling handler would give the condition itself, and leave the option to
+  the user.
 
-Both are for upstream issues, listed in
+These are for upstream issues, listed in
 [r-jupyter/roadmap#19](https://github.com/r-jupyter/roadmap/issues/19).
 
 ## License

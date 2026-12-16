@@ -16,16 +16,19 @@ conflicted_scout <- function() {
   unclass(conflicted::conflict_scout())
 }
 
-# The state, as sent to the frontend (PROTOCOL.md): `active`, and
-# `conflicts`, a list of conflicts sorted by name, each with its `name`, its
-# `packages`, and for each package the line that declares the preference in
-# a notebook, in `declarations`. Inactive, there are no conflicts.
+# The state, as sent to the frontend (PROTOCOL.md): `active`; `attach`, the
+# line that attaches conflicted; and `conflicts`, a list of conflicts sorted
+# by name, each with its `name`, its `packages`, and for each package the
+# line that declares the preference in a notebook, in `declarations`.
+#
+# Before conflicted is attached, the conflicts are the same, but they don't
+# error: R uses the function of the first package, which masks the others.
 conflicts_state <- function() {
-  active <- conflicted_active()
-  conflicts <- if (active) conflicted_scout() else list()
+  conflicts <- conflicted_scout()
   conflicts <- conflicts[order(as.character(names(conflicts)))]
   list(
-    active = active,
+    active = conflicted_active(),
+    attach = "library(conflicted)",
     conflicts = unname(Map(
       function(name, packages) {
         packages <- as.character(packages)

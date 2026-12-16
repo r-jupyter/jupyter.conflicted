@@ -1,43 +1,3 @@
-# conflicted's state is mocked: attaching conflicted in the test session
-# would change library() and help() for the tests that follow.
-local_conflicts <- function(
-  conflicts = list(),
-  active = TRUE,
-  .env = parent.frame()
-) {
-  state <- new.env(parent = emptyenv())
-  state$conflicts <- conflicts
-  state$active <- active
-  state$preferred <- list()
-  # A counter stands for the search path and `.conflicts`: each change of
-  # the state changes the fingerprint, as theirs would.
-  state$version <- 0L
-  local_mocked_bindings(
-    conflicted_active = function() state$active,
-    conflicted_scout = function() state$conflicts,
-    conflicts_fingerprint = function() state$version,
-    .env = .env
-  )
-  state$set <- function(conflicts = state$conflicts, active = state$active) {
-    state$conflicts <- conflicts
-    state$active <- active
-    state$version <- state$version + 1L
-  }
-  state
-}
-
-local_explorer <- function(.env = parent.frame()) {
-  kernel <- hera::local_mock_kernel(.local_envir = .env)
-  explorer_start()
-  withr::defer(explorer_stop(), envir = .env)
-  kernel
-}
-
-explorer_comm <- function(kernel) {
-  comms <- kernel$comms(conflicts_target)
-  comms[[length(comms)]]
-}
-
 test_that("the state lists conflicts by name, with their declarations", {
   local_conflicts(list(
     select = c("MASS", "dplyr"),
@@ -58,9 +18,12 @@ test_that("the state lists conflicts by name, with their declarations", {
   )
 })
 
-test_that("there are no conflicts until conflicted is attached", {
+test_that("before conflicted is attached, conflicts are listed as inactive", {
   local_conflicts(list(filter = c("dplyr", "stats")), active = FALSE)
-  expect_identical(conflicts_state(), list(active = FALSE, conflicts = list()))
+  state <- conflicts_state()
+  expect_false(state$active)
+  expect_identical(state$attach, "library(conflicted)")
+  expect_identical(state$conflicts[[1]]$name, "filter")
 })
 
 test_that("declarations quote names that need it", {
@@ -103,7 +66,7 @@ test_that("the state is sent again only when it changes", {
   explorer_callback()
   expect_length(kernel$sent(comm), 1L)
 
-  # library(conflicted)
+  # library(dplyr), then library(conflicted)
   conflicts$set(list(filter = c("dplyr", "stats")), active = TRUE)
   expect_true(explorer_callback())
   sent <- kernel$sent(comm)

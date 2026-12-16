@@ -51,6 +51,7 @@ R opens the comm with:
 {
   "version": 1,
   "active": true,
+  "attach": "library(conflicted)",
   "conflicts": [
     {
       "name": "filter",
@@ -67,15 +68,16 @@ R opens the comm with:
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `version` | integer | The protocol version, `1`. |
-| `active` | boolean | Whether conflicted is attached. Until then, conflicts don't error, and `conflicts` is empty. |
-| `conflicts` | array | The unresolved conflicts, sorted by name, as `conflicted::conflict_scout()` reports them. Empty when there are none. |
+| `active` | boolean | Whether conflicted is attached. Until then, conflicts don't error: R uses the function of the first package, which masks the others. |
+| `attach` | string | The R code that attaches conflicted, as a user would write it in a notebook. |
+| `conflicts` | array | The unresolved conflicts, sorted by name, as `conflicted::conflict_scout()` reports them, whether or not conflicted is attached. Empty when there are none. |
 
 Each conflict:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `name` | string | The name of the function, or other object. |
-| `packages` | array of strings | The packages that export it, in conflicted's order. |
+| `packages` | array of strings | The packages that export it, in conflicted's order: the order of the search path, so that before conflicted is attached, the first masks the others. |
 | `declarations` | array of strings | For each package, the R code that declares the preference, as a user would write it in a notebook. |
 
 ### Updating the state
@@ -119,6 +121,35 @@ between cells: a request made while a cell runs is handled when it ends.
 A preference made this way lives in the kernel only. To keep it with the
 notebook, a frontend can instead write the conflict's declaration in a
 cell, and run it: that needs nothing from this protocol.
+
+## The choice, in the cell's output
+
+When a cell fails because a function is ambiguous, R displays the choice in
+the cell's output, just before the error, with the MIME type
+`application/vnd.r-jupyter.conflicted.ambiguity+json`:
+
+```json
+{
+  "version": 1,
+  "name": "filter",
+  "packages": ["dplyr", "stats"],
+  "titles": ["Keep or drop rows that match a condition", "Linear Filtering on a Time Series"],
+  "declarations": [
+    "conflicted::conflicts_prefer(dplyr::filter)",
+    "conflicted::conflicts_prefer(stats::filter)"
+  ]
+}
+```
+
+`titles` are the titles of the packages' help pages, `""` when there is
+none. The bundle has `text/plain` too, for frontends without the extension.
+R displays it only when a frontend announces this protocol (see "Pages
+opened later").
+
+The output is a record: it carries no comm, and choosing a package goes
+through the kernel's comm, as from the explorer, or writes the declaration
+in the notebook. A frontend lets the user choose only while the output's
+kernel still reports the conflict.
 
 ## Lifecycle
 

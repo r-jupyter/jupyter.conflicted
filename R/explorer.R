@@ -22,10 +22,14 @@ explorer_start <- function() {
   explorer_open()
   the$callback <- addTaskCallback(explorer_callback, name = conflicts_target)
   the$stop_replay <- hera::frontend_on_announce(explorer_replay)
+  policy_start()
+  ambiguity_start()
   invisible(TRUE)
 }
 
 explorer_stop <- function() {
+  policy_stop()
+  ambiguity_stop()
   if (!is.null(the$callback)) {
     removeTaskCallback(conflicts_target)
     the$callback <- NULL
@@ -82,8 +86,10 @@ explorer_refresh <- function(force = FALSE) {
   if (identical(state, the$state)) {
     return(invisible(FALSE))
   }
+  previous <- the$state
   the$state <- state
   explorer_send(c(list(method = "update"), state))
+  notify_new_conflicts(previous, state)
   invisible(TRUE)
 }
 
@@ -115,6 +121,8 @@ explorer_replay <- function(capabilities, connection) {
     return(invisible())
   }
   explorer_open()
+  # The frontend shows conflicts: library() no longer needs to report them.
+  policy_start()
   invisible()
 }
 
