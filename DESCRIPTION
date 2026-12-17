@@ -41,4 +41,4 @@ Config/jupyter/capability: r-jupyter.conflicted
 Config/jupyter/protocols: 1
 Config/jupyter/extension: jupyterlab-r-conflicted
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

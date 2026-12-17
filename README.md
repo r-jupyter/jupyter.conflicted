@@ -28,9 +28,11 @@ The explorer, in JupyterLab's left area, lists `filter()` and `lag()`, each
 with its packages. For each, choose:
 
 - **Declare**: writes `conflicted::conflicts_prefer(dplyr::filter)` in the
-  notebook, above the active cell, and runs that cell only. The notebook
-  keeps the choice, and runs again from the top.
+  notebook, after `library(conflicted)`, and runs that cell only. The
+  notebook keeps the choice, and runs again from the top.
 - **Session**: prefers it in the kernel only, until it restarts.
+
+The explorer then lists it as resolved, with the package chosen.
 
 Until `library(conflicted)`, conflicts don't error: R uses the first
 package, which masks the others. The explorer then shows what masks what,

@@ -61,6 +61,9 @@ R opens the comm with:
         "conflicted::conflicts_prefer(stats::filter)"
       ]
     }
+  ],
+  "resolved": [
+    {"name": "select", "package": "dplyr", "others": ["MASS"]}
   ]
 }
 ```
@@ -71,6 +74,7 @@ R opens the comm with:
 | `active` | boolean | Whether conflicted is attached. Until then, conflicts don't error: R uses the function of the first package, which masks the others. |
 | `attach` | string | The R code that attaches conflicted, as a user would write it in a notebook. |
 | `conflicts` | array | The unresolved conflicts, sorted by name, as `conflicted::conflict_scout()` reports them, whether or not conflicted is attached. Empty when there are none. |
+| `resolved` | array | Optional. The conflicts that a preference resolved, sorted by name. Empty until conflicted is attached. |
 
 Each conflict:
 
@@ -80,15 +84,26 @@ Each conflict:
 | `packages` | array of strings | The packages that export it, in conflicted's order: the order of the search path, so that before conflicted is attached, the first masks the others. |
 | `declarations` | array of strings | For each package, the R code that declares the preference, as a user would write it in a notebook. |
 
+Each resolved conflict:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | string | The name of the function, or other object. |
+| `package` | string | The package whose function R uses. |
+| `others` | array of strings | The other attached packages that have it. |
+
+R doesn't say where the preference comes from, the notebook or a request of
+the frontend.
+
 ### Updating the state
 
 When the state changes, R sends the whole state on the comm:
 
 ```json
-{"method": "update", "active": true, "conflicts": []}
+{"method": "update", "active": true, "conflicts": [], "resolved": []}
 ```
 
-`active` and `conflicts` replace the frontend's. R checks for changes after
+`active`, `conflicts` and `resolved` replace the frontend's. R checks for changes after
 each top-level expression, and sends an update only when the state has
 changed.
 

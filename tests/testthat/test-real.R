@@ -22,11 +22,20 @@ test_that("conflicted's own conflicts are reported and resolved", {
     before <- ns$conflicts_state()
     fingerprint <- ns$conflicts_fingerprint()
     ns$conflicts_prefer_checked("filter", "dplyr")
+    resolved <- ns$conflicts_state()$resolved
+    works <- nrow(filter(mtcars, cyl == 4))
+    # Changing the preference changes what is sent.
+    chosen <- ns$conflicts_fingerprint()
+    conflicts_prefer(stats::filter, .quiet = TRUE)
     list(
+      unresolved = before$resolved,
+      resolved = resolved,
+      rechanged = !identical(chosen, ns$conflicts_fingerprint()),
+      switched = ns$conflicts_state()$resolved[[1]]$package,
       before = vapply(before$conflicts, `[[`, "", "name"),
       changed = !identical(fingerprint, ns$conflicts_fingerprint()),
       after = vapply(ns$conflicts_state()$conflicts, `[[`, "", "name"),
-      works = nrow(filter(mtcars, cyl == 4)),
+      works = works,
       ambiguous = ambiguous
     )
   })
@@ -34,5 +43,13 @@ test_that("conflicted's own conflicts are reported and resolved", {
   expect_true(result$changed)
   expect_false("filter" %in% result$after)
   expect_identical(result$works, 11L)
+  # library() and help(), which conflicted replaces, aren't among them.
+  expect_identical(result$unresolved, list())
+  expect_identical(
+    result$resolved,
+    list(list(name = "filter", package = "dplyr", others = I("stats")))
+  )
+  expect_true(result$rechanged)
+  expect_identical(result$switched, "stats")
   expect_identical(result$ambiguous, "filter")
 })
