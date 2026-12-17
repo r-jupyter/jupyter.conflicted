@@ -5,8 +5,7 @@ notebooks of the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel.
 Conflicts, such as `filter()` with both dplyr and stats attached, show in a
 sidebar before you run into them, and you resolve them with a click.
 
-> [!NOTE]
-> An experiment, not released, for xeus-r 1.0.0. Its design and open
+> **An experiment**, not released, for xeus-r 1.0.0. Its design and open
 > questions are in
 > [r-jupyter/roadmap#19](https://github.com/r-jupyter/roadmap/issues/19).
 
@@ -47,6 +46,9 @@ only** prefers it in the kernel. Then a button runs the cell again.
 New conflicts and masks are also announced with a notification, through
 [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
 when it is installed.
+
+[Conflicts in JupyterLab](https://r-jupyter.github.io/jupyter.conflicted/articles/conflicts.html)
+shows all of this, with screenshots, and how to try it.
 
 ## How it works
 

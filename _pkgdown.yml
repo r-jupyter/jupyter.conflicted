@@ -1,0 +1,19 @@
+url: https://r-jupyter.github.io/jupyter.conflicted/
+
+# The look, the navigation bar and the footer of every r-jupyter site:
+# https://github.com/r-jupyter/jupyter.pkgdown
+template:
+  package: jupyter.pkgdown
+  bootstrap: 5
+
+# The package exports no functions: attaching it is all there is to do.
+reference:
+  - title: The package
+    contents:
+      - jupyter.conflicted-package
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - articles/conflicts
