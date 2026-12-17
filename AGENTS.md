@@ -22,6 +22,10 @@ shows them.
 - `R/ambiguity.R`: the choice in the cell's output, from a handler of
   uncaught errors (`hera::on_uncaught_error()`).
 - `PROTOCOL.md`: the protocol between R and frontends.
+- `_pkgdown.yml` and `vignettes/articles/`: the website, with the look of
+  [jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown). The
+  screenshots are copies of those in jupyterlab-r-conflicted's `docs/`, where
+  `pixi run media` takes them: copy them again when they change.
 
 ## Build and check
 

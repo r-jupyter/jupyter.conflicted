@@ -13,7 +13,7 @@ Description: Show the conflicts that the 'conflicted' package would report
     State is sent over a versioned comm protocol that any frontend can
     implement.
 License: MIT + file LICENSE
-URL: https://github.com/r-jupyter/jupyter.conflicted
+URL: https://r-jupyter.github.io/jupyter.conflicted/, https://github.com/r-jupyter/jupyter.conflicted
 BugReports: https://github.com/r-jupyter/jupyter.conflicted/issues
 Encoding: UTF-8
 Depends:
@@ -35,6 +35,7 @@ Suggests:
 Remotes:
     r-jupyter/hera,
     r-jupyter/jupyter.notifications
+Config/Needs/website: r-jupyter/jupyter.pkgdown
 Config/testthat/edition: 3
 Config/jupyter/feature: Conflicts
 Config/jupyter/capability: r-jupyter.conflicted

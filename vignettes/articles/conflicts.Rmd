@@ -1,0 +1,149 @@
+---
+title: "Conflicts in JupyterLab"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+Both dplyr and stats have a `filter()`. By default, R uses the one attached
+last. [conflicted](https://conflicted.r-lib.org/) makes calling it an error
+instead, so that you choose. jupyter.conflicted adds to conflicted what
+JupyterLab can show: which functions are ambiguous, in a sidebar, and the
+choice, as buttons.
+
+This is an experiment. It is not released, and might never be: it explores
+what a notebook could do for an existing R package, and this is one way it
+might look. The design and its open questions are in
+[r-jupyter/roadmap#19](https://github.com/r-jupyter/roadmap/issues/19).
+
+The screenshots are from
+[examples/conflicted.ipynb](https://github.com/r-jupyter/jupyterlab-r-conflicted/blob/main/examples/conflicted.ipynb),
+in [jupyterlab-r-conflicted](https://github.com/r-jupyter/jupyterlab-r-conflicted),
+the JupyterLab extension that shows the conflicts. The notebook starts with
+[jupyter](https://r-jupyter.github.io/jupyter/), which attaches its core
+packages, and this one:
+
+```{r}
+jupyter::setup("conflicted")
+```
+
+## What masks what
+
+```{r}
+library(dplyr)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/masks-light.png",
+  dark = "figures/masks-dark.png",
+  alt = "The Conflicts sidebar before conflicted is attached: dplyr masks stats for filter and lag, with a button, Use conflicted. A notification says that dplyr masks filter() and lag() from stats"
+)
+```
+
+conflicted isn't attached yet, so nothing is an error. The sidebar shows what
+dplyr masks, in place of the text that `library()` prints, and offers to
+attach conflicted. jupyter.conflicted never attaches it for you.
+
+## Conflicts, before any error
+
+```{r}
+library(conflicted)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/explorer-light.png",
+  dark = "figures/explorer-dark.png",
+  alt = "The Conflicts sidebar with two conflicts, filter and lag, each with dplyr and stats, and the buttons Declare and Session for each package. The status bar says 2 conflicts"
+)
+```
+
+The sidebar now lists the conflicts, and the status bar counts them. They are
+only errors if you call the function: nothing has to be settled now. For each
+package, there are two ways to choose it:
+
+- **Declare** writes `conflicted::conflicts_prefer(dplyr::filter)` in the
+  notebook, after `library(conflicted)`, and runs that cell only. The
+  notebook keeps the choice.
+- **Session** prefers it in the kernel, until it restarts. The notebook
+  doesn't change.
+
+## The choice, in place of the error
+
+After `library(MASS)`, which brings a conflict of its own, `select()`, this
+cell calls a function that is still ambiguous:
+
+```{r}
+nrow(filter(mtcars, cyl == 4))
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/choice-light.png",
+  dark = "figures/choice-dark.png",
+  alt = "Under the cell, a card: Ambiguous function: filter(). 2 attached packages export it. Which one do you mean? dplyr::filter(), Keep or drop rows that match a condition, and stats::filter(), Linear Filtering on a Time Series, each with the buttons Use and Session only. Below, a link: Show the error"
+)
+```
+
+The cell failed, and shows the choice, with the title of each package's help
+page. conflicted's error is still in the notebook, behind **Show the error**.
+**Use dplyr** declares the preference in a cell above this one, and
+**Session only** prefers it in the kernel.
+
+Here, `filter()` was chosen from the card, and `lag()` declared from the
+sidebar, which lists both as resolved:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/resolved-light.png",
+  dark = "figures/resolved-dark.png",
+  alt = "The sidebar lists select as the only conflict left, and filter and lag as resolved, from dplyr. The notebook has two new cells, conflicts_prefer(dplyr::lag) after library(conflicted), and conflicts_prefer(dplyr::filter) above the cell that failed, whose card now has a button: Run the cell again"
+)
+```
+
+Once the function is settled, a button runs the cell again. It never runs on
+its own: it may have done something before it failed.
+
+## What it can't do yet
+
+- **Write `dplyr::filter()` in the cell**, the first thing conflicted's own
+  error suggests.
+- **Undo a choice** from the sidebar.
+- **Recognise the error by its class.** conflicted's error has none, so the
+  package looks for conflicted's own function among the calls that led to
+  the error.
+
+It hasn't been tried in JupyterLite.
+
+## How it fits together
+
+conflicted decides what a conflict is and how it is resolved. This package
+reports that to the frontend, and the extension shows it.
+
+| Where | What |
+| --- | --- |
+| The kernel | jupyter.conflicted, through [hera](https://r-jupyter.github.io/hera/) |
+| JupyterLab | [jupyterlab-r-conflicted](https://github.com/r-jupyter/jupyterlab-r-conflicted) |
+| Between them | a comm, `r-jupyter.conflicted`, and the choice as an output: [PROTOCOL.md](../PROTOCOL.html) |
+
+Nothing in the kernel or in hera knows about conflicted. The choice relies on
+`hera::on_uncaught_error()`, which lets any package react to an error that
+ends a cell, before the kernel reports it.
+
+In a frontend without the extension, conflicted's error shows as usual.
+
+## Try it
+
+The extension's repository runs the notebook on your computer, with xeus-r,
+the R packages and the extensions, all inside one folder, with
+[pixi](https://pixi.sh), on macOS and Linux:
+
+```bash
+git clone https://github.com/r-jupyter/jupyterlab-r-conflicted
+cd jupyterlab-r-conflicted
+pixi run preview
+```
+
+The first time takes a few minutes, mostly to build xeus-r.
