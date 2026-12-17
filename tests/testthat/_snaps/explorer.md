@@ -3,7 +3,7 @@
     Code
       str(sent[[1]]$data)
     Output
-      List of 4
+      List of 5
        $ version  : int 1
        $ active   : logi TRUE
        $ attach   : chr "library(conflicted)"
@@ -16,6 +16,7 @@
         .. ..$ declarations:List of 2
         .. .. ..$ : chr "conflicted::conflicts_prefer(dplyr::filter)"
         .. .. ..$ : chr "conflicted::conflicts_prefer(stats::filter)"
+       $ resolved : list()
 
 # only a reported conflict, and one of its packages, can be chosen
 

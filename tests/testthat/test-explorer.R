@@ -26,6 +26,26 @@ test_that("before conflicted is attached, conflicts are listed as inactive", {
   expect_identical(state$conflicts[[1]]$name, "filter")
 })
 
+test_that("the state lists what preferences resolved", {
+  conflicts <- local_conflicts(
+    list(lag = c("dplyr", "stats")),
+    resolved = list(filter = c("dplyr", "stats"))
+  )
+  kernel <- local_explorer()
+  comm <- explorer_comm(kernel)
+  expect_identical(
+    kernel$sent(comm)[[1]]$data$resolved,
+    list(list(name = "filter", package = "dplyr", others = list("stats")))
+  )
+
+  # Another package is preferred: the conflicts are the same, the choice not.
+  conflicts$set(resolved = list(filter = c("stats", "dplyr")))
+  explorer_callback()
+  sent <- kernel$sent(comm)
+  expect_length(sent, 2L)
+  expect_identical(sent[[2]]$data$resolved[[1]]$package, "stats")
+})
+
 test_that("declarations quote names that need it", {
   expect_identical(
     declaration("magrittr", "%>%"),
@@ -48,6 +68,7 @@ test_that("an empty state is sent as an empty array", {
   kernel <- local_explorer()
   data <- kernel$sent(explorer_comm(kernel))[[1]]$data
   expect_identical(data$conflicts, list())
+  expect_identical(data$resolved, list())
   expect_false(data$active)
 })
 
