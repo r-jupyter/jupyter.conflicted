@@ -1,4 +1,4 @@
-# jupyter.conflicted
+# jupyter.conflicted <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 An R package that brings [conflicted](https://conflicted.r-lib.org/) to
 notebooks of the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel.
