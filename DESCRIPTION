@@ -17,7 +17,7 @@ URL: https://r-jupyter.github.io/jupyter.conflicted/, https://github.com/r-jupyt
 BugReports: https://github.com/r-jupyter/jupyter.conflicted/issues
 Encoding: UTF-8
 Depends:
-    R (>= 4.5.0)
+    R (>= 4.6.0)
 Imports:
     cli,
     conflicted (>= 1.2.0),
