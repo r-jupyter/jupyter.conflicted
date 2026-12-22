@@ -62,5 +62,5 @@ checks it.
 - Options are R's and the user's: set `conflicts.policy` only when the user
   hasn't, and restore it when the package unloads. Never set `error`.
 - It must load and work outside a kernel.
-- `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
+- `R (>= 4.6.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.
