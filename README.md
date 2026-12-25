@@ -47,7 +47,7 @@ New conflicts and masks are also announced with a notification, through
 [jupyter.notifications](https://github.com/r-jupyter/jupyter.notifications)
 when it is installed.
 
-[Conflicts in JupyterLab](https://r-jupyter.github.io/jupyter.conflicted/articles/conflicts.html)
+[Conflicts in JupyterLab](https://paon.science/jupyter.conflicted/articles/conflicts.html)
 shows all of this, with screenshots, and how to try it.
 
 ## How it works

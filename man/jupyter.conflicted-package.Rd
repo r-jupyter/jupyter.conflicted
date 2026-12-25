@@ -23,7 +23,7 @@ Outside a kernel with comms, loading the package does nothing.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://r-jupyter.github.io/jupyter.conflicted/}
+  \item \url{https://paon.science/jupyter.conflicted/}
   \item \url{https://github.com/r-jupyter/jupyter.conflicted}
   \item Report bugs at \url{https://github.com/r-jupyter/jupyter.conflicted/issues}
 }

@@ -21,7 +21,7 @@ The screenshots are from
 [examples/conflicted.ipynb](https://github.com/r-jupyter/jupyterlab-r-conflicted/blob/main/examples/conflicted.ipynb),
 in [jupyterlab-r-conflicted](https://github.com/r-jupyter/jupyterlab-r-conflicted),
 the JupyterLab extension that shows the conflicts. The notebook starts with
-[jupyter](https://r-jupyter.github.io/jupyter/), which attaches its core
+[jupyter](https://paon.science/jupyter/), which attaches its core
 packages, and this one:
 
 ```{r}
@@ -124,7 +124,7 @@ reports that to the frontend, and the extension shows it.
 
 | Where | What |
 | --- | --- |
-| The kernel | jupyter.conflicted, through [hera](https://r-jupyter.github.io/hera/) |
+| The kernel | jupyter.conflicted, through [hera](https://paon.science/hera/) |
 | JupyterLab | [jupyterlab-r-conflicted](https://github.com/r-jupyter/jupyterlab-r-conflicted) |
 | Between them | a comm, `r-jupyter.conflicted`, and the choice as an output: [PROTOCOL.md](../PROTOCOL.html) |
 
