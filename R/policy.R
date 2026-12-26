@@ -33,9 +33,8 @@ policy_stop <- function() {
 
 policy_quiet <- list(warn = FALSE)
 
-# Whether a frontend says it shows conflicts, through
-# jupyterlab-frontend-capabilities. Without that, R can't tell, and keeps
-# R's own behaviour.
+# Whether a frontend says it shows conflicts. Without that, R can't tell, and
+# keeps R's own behaviour.
 conflicts_shown <- function() {
   hera::frontend_has(conflicts_target, protocol = conflicts_protocol_version)
 }
