@@ -171,9 +171,8 @@ kernel still reports the conflict.
 - **Restart and shutdown.** A frontend forgets a kernel's state when the
   kernel restarts, dies or shuts down. A restarted kernel sends a new state
   once jupyter.conflicted is loaded again.
-- **Pages opened later** don't see the comm opened before they connected. A
-  frontend with
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-  announces this protocol, under the name of its comm target,
+- **Pages opened later** don't see the comm opened before they connected. By
+  the [frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md),
+  a frontend announces this protocol, under the name of its comm target,
   `r-jupyter.conflicted`, with the versions it speaks: R then opens a new
   comm with the state, and closes the old one.

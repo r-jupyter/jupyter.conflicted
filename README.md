@@ -75,8 +75,7 @@ and sends choices back, through conflicted's exported functions:
   stack whose function is one of the active bindings conflicted attaches in
   `.conflicts` names the ambiguous function: nothing parses the error's
   message. Kernels without that capability show the error alone.
-- **Frontends that connect later**, and say they speak the protocol through
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
+- **Frontends that connect later**, and say they speak the protocol,
   get the state again.
 
 Neither xeus-r nor hera knows about conflicted.
